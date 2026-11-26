@@ -9,6 +9,8 @@ let renderTimer;
 let spineData;
 
 let customScale = 1;
+let positionX = 0;
+let positionY = 0;
 let targetFps = 60;
 let bgmfile = './assets/audio/Midsummer cat.flac';
 let bgmvolume = 0;
@@ -32,7 +34,17 @@ let flipped = false;
 let transpose = 1;
 
 let currentTracks = []; // 跟踪当前播放的音频
-window.selectedLanguage = 'Japanese'; // 全局语言变量（挂载到window对象）
+let interfaceLanguage = 'default';
+let steamLanguage = '';
+let subtitleLanguagePreference = 'auto';
+window.selectedLanguage = 'English';
+const subtitleLocales = {
+	English: 'en',
+	Chinese: 'zh-Hans',
+	TraditionalChinese: 'zh-Hant',
+	Japanese: 'ja',
+	Korean: 'ko'
+};
 
 const CHARACTER = 'CH0215';
 let modelResolution = '8k';
@@ -44,7 +56,7 @@ const HAS_A = { eye: false, point: true };
 
 const AUDIO_DETAIL = [
 	{ 
-		dialog: { 
+		dialog: {
 			Japanese: [
 				"おはようございます。",
 				"先生も、朝の散歩ですか？"
@@ -56,11 +68,19 @@ const AUDIO_DETAIL = [
 			Chinese: [
 				"老师早上好。",
 				"您也是早上来散步吗？"
+			],
+			TraditionalChinese: [
+				"早安。",
+				"老師也來進行早上的散步嗎？"
+			],
+			Korean: [
+				"좋은 아침입니다.",
+				"선생님께서도 아침 산책을 나오셨나요?"
 			]
 		} 
 	},
 	{ 
-		dialog: { 
+		dialog: {
 			Japanese: [
 				"私はいつものジョギングのかわりに、ひと泳ぎしようと思いまして。",
 				"せっかくの海ですから、普段とは違う事をすることを悪くないかな…っと。"
@@ -72,11 +92,19 @@ const AUDIO_DETAIL = [
 			Chinese: [
 				"平时我都是早上慢跑的，今天想试试来游泳……",
 				"难得来海边了，想着做一些跟平时不一样的事也不错。"
+			],
+			TraditionalChinese: [
+				"作為平時慢跑的代替，我打算來游個泳。",
+				"難得能到海邊來，我認為做點和平時不一樣的事也不錯。"
+			],
+			Korean: [
+				"저는 평소에 하던 조깅의 대신으로 수영을 하러 나왔답니다.",
+				"모처럼 바닷가에 왔으니 평소와는 다른 운동을 하는 것도 나쁘지 않겠다 싶어서요."
 			]
 		} 
 	},
 	{ 
-		dialog: { 
+		dialog: {
 			Japanese: [
 				"早朝からこのような姿をお見せしてしまって…少し恥ずかしいです。"
 			],
@@ -85,11 +113,17 @@ const AUDIO_DETAIL = [
 			],
 			Chinese: [
 				"大早上的就让您看到我这副样子……有点不好意思。"
+			],
+			TraditionalChinese: [
+				"……一早就讓老師看到這副模樣，有點不好意思。"
+			],
+			Korean: [
+				"…이른 아침부터 이런 흐트러진 모습을 보여드려서 조금 부끄럽네요."
 			]
 		} 
 	},
 	{ 
-		dialog: { 
+		dialog: {
 			Japanese: [
 				"……くしゅん。",
 				"少々長いし過ぎてしまったみたいですね。体が冷えてきました…"
@@ -101,11 +135,19 @@ const AUDIO_DETAIL = [
 			Chinese: [
 				"啊啾！",
 				"好像时间有点太长了，身体有点冷了……"
+			],
+			TraditionalChinese: [
+				"……哈啾。",
+				"好像，有點待太久了呢……身體開始覺得冷了。"
+			],
+			Korean: [
+				"…에취.",
+				"조금, 너무 오래 머물러 버린 것 같네요… 몸이 차가워지기 시작했어요."
 			]
 		} 
 	},
 	{ 
-		dialog: { 
+		dialog: {
 			Japanese: [
 				"…そうですね。うさぎは水に入ってはいけないと言われていますが…",
 				"私は、うさぎではありませんので。"
@@ -117,6 +159,14 @@ const AUDIO_DETAIL = [
 			Chinese: [
 				"……是呢。虽然有句话说，兔子不能下水。",
 				"但我又不是兔子。"
+			],
+			TraditionalChinese: [
+				"……說的也是。",
+				"但我又不是兔子。"
+			],
+			Korean: [
+				"…그렇네요.",
+				"토끼가 물에 들어가서는 안 된다고 하지만 난 토끼가 아니야"
 			]
 		} 
 	}
@@ -302,7 +352,8 @@ function drawHitboxes() {
 		n = (n / transpose) - (d[side].length / (transpose * 2));
 		n = n * customScale + (d[side].length / (transpose * 2));
 		n = (d[side].length / (transpose * 2)) - n;
-		return d[side].mid - n;
+		const offset = side === 'x' ? canvas.width * positionX : canvas.height * positionY;
+		return d[side].mid - n + offset;
 	}
 
 	for (const key in HITBOX) {
@@ -395,12 +446,45 @@ function setMouse(event) {
 		ax = canvas.width - ax;
 	}
 
-	return { x: ax, y: ay }
+	return { x: ax - canvas.width * positionX, y: ay - canvas.height * positionY };
+}
+
+function updateSubtitleLanguage() {
+	let language = subtitleLanguagePreference;
+	if (language === 'auto') {
+		const locale = interfaceLanguage === 'default' ? steamLanguage : interfaceLanguage;
+		const [primary, region] = locale.split(/[-_]/);
+		if (primary === 'tchinese' || (primary === 'zh' && ['cht', 'hant', 'tw', 'hk', 'mo'].includes(region))) {
+			language = 'TraditionalChinese';
+		} else if (primary === 'schinese' || primary === 'zh') {
+			language = 'Chinese';
+		} else if (primary === 'ja' || primary === 'japanese') {
+			language = 'Japanese';
+		} else if (primary === 'ko' || primary === 'korean' || primary === 'koreana') {
+			language = 'Korean';
+		} else {
+			language = 'English';
+		}
+	}
+
+	if (language === window.selectedLanguage) return;
+	window.selectedLanguage = language;
+	textbox.lang = subtitleLocales[language];
+	const clip = currentTracks.at(-1);
+	if (dialogBox && clip) textbox.textContent = clip.dialog[language][clip.index];
 }
 
 function init() {
 	// Wallpaper Engine settings
 	window.wallpaperPropertyListener = {
+		applyGeneralProperties: (props) => {
+			const language = props.language?.value ?? props.language;
+			const steamLocale = props.steamlanguage?.value ?? props.steamlanguage;
+			if (typeof language !== 'string' && typeof steamLocale !== 'string') return;
+			if (typeof language === 'string') interfaceLanguage = language.toLowerCase();
+			if (typeof steamLocale === 'string') steamLanguage = steamLocale.toLowerCase();
+			updateSubtitleLanguage();
+		},
 		applyUserProperties: (props) => {
 			if (props.schemecolor) {
 				bufferColor = props.schemecolor.value.split(" ");
@@ -409,8 +493,16 @@ function init() {
 			if (props.scale) {
 				customScale = props.scale.value;
 				document.documentElement.style.setProperty('--wallpaper-scale', customScale);
-				resize();
 			}
+			if (props.positionx) {
+				positionX = props.positionx.value / 100;
+				document.documentElement.style.setProperty('--wallpaper-position-x', props.positionx.value + 'vw');
+			}
+			if (props.positiony) {
+				positionY = props.positiony.value / 100;
+				document.documentElement.style.setProperty('--wallpaper-position-y', props.positiony.value + 'vh');
+			}
+			if (props.scale || props.positionx || props.positiony) resize();
 			if (props.targetfps) targetFps = props.targetfps.value;
 
 			if (props.introanimation) introAnimation = props.introanimation.value;
@@ -418,7 +510,7 @@ function init() {
 				const selected = props.modelresolution.value;
 				if (['2k', '4k', '8k'].includes(selected)) modelResolution = selected;
 			}
-			requestModelResolution();
+			requestModelResolution(Boolean(props.modelresolution));
 
 			if (props.mousetracking) mouseOptions.mousetracking = props.mousetracking.value;
 			if (props.headpatting) mouseOptions.headpatting = props.headpatting.value;
@@ -429,14 +521,10 @@ function init() {
 			if (props.dialogy) textbox.style.top = props.dialogy.value + '%';
 			if (props.drawHitboxes) mouseOptions.drawHitboxes = props.drawHitboxes.value;
 
-			// 新增：监听语言选择
 			if (props.dialoglanguage) {
-				window.selectedLanguage = props.dialoglanguage.value; // 更新全局语言变量
-				// 更新当前播放的音频文本
-				const clip = currentTracks[currentTracks.length - 1];
-				if (dialogBox && clip) {
-					textbox.textContent = clip.dialog[window.selectedLanguage][clip.index];
-				}
+				const language = props.dialoglanguage.value;
+				subtitleLanguagePreference = Object.hasOwn(subtitleLocales, language) ? language : 'auto';
+				updateSubtitleLanguage();
 			}
 
 			if (props.bgmfile) {
@@ -459,6 +547,7 @@ function init() {
 	};
 
 	textbox = document.getElementById('textbox');
+	textbox.lang = subtitleLocales[window.selectedLanguage];
 
 	canvas = document.getElementById('canvas');
 	canvas.addEventListener('mouseleave', releaseHeadpatOnExit);
@@ -489,6 +578,7 @@ function init() {
 		if (typeof introAnimation === 'undefined') introAnimation = true;
 		requestModelResolution();
 	}, 350);
+	window.addEventListener('resize', resize);
 	window.addEventListener('pagehide', event => {
 		if (event.persisted) return;
 		canvas.style.visibility = 'hidden';
@@ -537,8 +627,8 @@ function interactionLoad() {
 	return 1;
 }
 
-function requestModelResolution() {
-	if (!assetManager || modelFrame || typeof introAnimation === 'undefined' || loadingResolution === modelResolution) return;
+function requestModelResolution(force = false) {
+	if (!assetManager || modelFrame || typeof introAnimation === 'undefined' || (!force && loadingResolution === modelResolution)) return;
 	loadingResolution = modelResolution;
 	const directory = loadingResolution === '8k' ? 'assets/' : 'assets/' + loadingResolution + '/';
 	const models = [CHARACTER + '_home'];
@@ -729,9 +819,12 @@ function render() {
 function resize() {
 	let w = canvas.clientWidth;
 	let h = canvas.clientHeight;
+	if (w === 0 || h === 0) return;
 	if (canvas.width != w || canvas.height != h) {
 		canvas.width = w;
 		canvas.height = h;
+		overlay.width = w;
+		overlay.height = h;
 	}
 
 	// Set values to position skeleton to center of canvas.
@@ -757,7 +850,7 @@ function resize() {
 		transpose = 1600 / canvas.height;
 	}
 
-	mvp.ortho2d(centerX - width / 2, centerY - height / 2, width, height);
+	mvp.ortho2d(centerX - width / 2 - positionX * width, centerY - height / 2 + positionY * height, width, height);
 	gl.viewport(0, 0, canvas.width, canvas.height);
 }
 
