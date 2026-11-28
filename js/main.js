@@ -43,7 +43,8 @@ const subtitleLocales = {
 	Chinese: 'zh-Hans',
 	TraditionalChinese: 'zh-Hant',
 	Japanese: 'ja',
-	Korean: 'ko'
+	Korean: 'ko',
+	Thai: 'th'
 };
 
 const CHARACTER = 'CH0215';
@@ -66,8 +67,8 @@ const AUDIO_DETAIL = [
 				"Are you out for a morning stroll?"
 			],
 			Chinese: [
-				"老师早上好。",
-				"您也是早上来散步吗？"
+				"早上好。",
+				"老师，您也早上出来散步吗？"
 			],
 			TraditionalChinese: [
 				"早安。",
@@ -76,22 +77,23 @@ const AUDIO_DETAIL = [
 			Korean: [
 				"좋은 아침입니다.",
 				"선생님께서도 아침 산책을 나오셨나요?"
-			]
+			],
+			Thai: ["อรุณสวัสดิ์ค่ะ","คุณครูเองก็ออกมาเดินเล่น ตอนเช้าเหรอคะ?"]
 		} 
 	},
 	{ 
 		dialog: {
 			Japanese: [
-				"私はいつものジョギングのかわりに、ひと泳ぎしようと思いまして。",
-				"せっかくの海ですから、普段とは違う事をすることを悪くないかな…っと。"
+				"私はいつものジョギングの代わりに、ひと泳ぎしようと思いまして。",
+				"せっかくの海ですから、普段とは違う事をするのも悪くないかなと。"
 			],
 			English: [
 				"I usually go jogging in the morning, but I'm here for a swim today.",
 				"Since we're at the beach, I thought it might be nice to try something new."
 			],
 			Chinese: [
-				"平时我都是早上慢跑的，今天想试试来游泳……",
-				"难得来海边了，想着做一些跟平时不一样的事也不错。"
+				"我平时都会晨跑，不过今天换成了游泳。",
+				"难得来一趟海边，感觉做一些跟平时不一样的运动也挺好的。"
 			],
 			TraditionalChinese: [
 				"作為平時慢跑的代替，我打算來游個泳。",
@@ -100,41 +102,43 @@ const AUDIO_DETAIL = [
 			Korean: [
 				"저는 평소에 하던 조깅의 대신으로 수영을 하러 나왔답니다.",
 				"모처럼 바닷가에 왔으니 평소와는 다른 운동을 하는 것도 나쁘지 않겠다 싶어서요."
-			]
+			],
+			Thai: ["ปกติฉันจะออกมาวิ่งจ้อกกิ้งทุกวัน แต่วันนี้ฉันออกมาว่ายน้ำแทนค่ะ","ไหนๆ ก็ได้มาทะเลทั้งที การได้ออกกำลังกายอย่างอื่น บ้างก็ไม่เลวเลยค่ะ"]
 		} 
 	},
 	{ 
 		dialog: {
 			Japanese: [
-				"早朝からこのような姿をお見せしてしまって…少し恥ずかしいです。"
+				"…早朝からこのような姿をお見せしてしまって、少し、恥ずかしいです。"
 			],
 			English: [
 				"I didn't expect you'd see me like this... I'm a little embarrassed."
 			],
 			Chinese: [
-				"大早上的就让您看到我这副样子……有点不好意思。"
+				"……大清早让老师看到我这副邋遢的样子，感觉好难为情。"
 			],
 			TraditionalChinese: [
 				"……一早就讓老師看到這副模樣，有點不好意思。"
 			],
 			Korean: [
 				"…이른 아침부터 이런 흐트러진 모습을 보여드려서 조금 부끄럽네요."
-			]
+			],
+			Thai: ["ไม่คิดเลยว่าจะให้คุณครู เห็นสภาพไม่เรียบร้อยแบบนี้ ตั้งแต่เช้าตรู่ รู้สึก... อายจังเลยค่ะ"]
 		} 
 	},
 	{ 
 		dialog: {
 			Japanese: [
 				"……くしゅん。",
-				"少々長いし過ぎてしまったみたいですね。体が冷えてきました…"
+				"少々、長居しすぎてしまったみたいですね…身体が冷えてきました。"
 			],
 			English: [
 				"Achoo!",
 				"I think I've been out here for too long. I'm getting a little cold."
 			],
 			Chinese: [
-				"啊啾！",
-				"好像时间有点太长了，身体有点冷了……"
+				"……阿嚏！",
+				"好像在水里待的时间太长了……身体有点受凉呢。"
 			],
 			TraditionalChinese: [
 				"……哈啾。",
@@ -143,31 +147,33 @@ const AUDIO_DETAIL = [
 			Korean: [
 				"…에취.",
 				"조금, 너무 오래 머물러 버린 것 같네요… 몸이 차가워지기 시작했어요."
-			]
+			],
+			Thai: ["ฮะ... ฮัดชิ่ว","ดูเหมือน... ฉันจะแช่น้ำ นานเกินไปหน่อยค่ะ รู้สึกตัวเริ่มเย็นๆ แล้วด้วยค่ะ"]
 		} 
 	},
 	{ 
 		dialog: {
 			Japanese: [
-				"…そうですね。うさぎは水に入ってはいけないと言われていますが…",
-				"私は、うさぎではありませんので。"
+				"…そうですね。ウサギは水に入ってはいけないと言われていますが…。",
+				"私は、ウサギではありませんので。"
 			],
 			English: [
-				"You have a point.",
-				"They say rabbits shouldn't go in the water, but... I'm not a rabbit."
+				"You have a point. They say rabbits shouldn't go in the water, but...",
+				"I'm not a rabbit."
 			],
 			Chinese: [
-				"……是呢。虽然有句话说，兔子不能下水。",
+				"……这个嘛。虽然人们都说兔子下水会很危险……",
 				"但我又不是兔子。"
 			],
 			TraditionalChinese: [
-				"……說的也是。",
-				"但我又不是兔子。"
+				"……說的也是。雖然說兔子不能進到水裡……",
+				"但是我，並不是兔子。"
 			],
 			Korean: [
-				"…그렇네요.",
-				"토끼가 물에 들어가서는 안 된다고 하지만 난 토끼가 아니야"
-			]
+				"…그렇네요. 토끼는 물에 들어가면 위험하다고들 하지만…",
+				"저는 토끼가 아니니까요."
+			],
+			Thai: ["...นั่นสินะคะ ถ้ากระต่ายอยู่ในน้ำนานๆ อาจจะเป็นอันตรายได้...","แต่ว่า... ฉันไม่ใช่กระต่ายสักหน่อยนี่คะ"]
 		} 
 	}
 ];
@@ -279,7 +285,7 @@ function playVoiceline() {
 			track.play().catch(finish);
 
 			if (dialogBox) {
-				textbox.textContent = dialog[window.selectedLanguage][index];
+				textbox.textContent = getSubtitleText(dialog, window.selectedLanguage, index);
 				textbox.style.opacity = 1;
 			}
 		},
@@ -449,6 +455,16 @@ function setMouse(event) {
 	return { x: ax - canvas.width * positionX, y: ay - canvas.height * positionY };
 }
 
+function getSubtitleText(dialog, language, index) {
+	let text = dialog?.[language]?.[index];
+	if (text == null && language === 'Thai') {
+		language = 'English';
+		text = dialog?.[language]?.[index];
+	}
+	textbox.lang = subtitleLocales[language];
+	return text ?? "";
+}
+
 function updateSubtitleLanguage() {
 	let language = subtitleLanguagePreference;
 	if (language === 'auto') {
@@ -462,6 +478,8 @@ function updateSubtitleLanguage() {
 			language = 'Japanese';
 		} else if (primary === 'ko' || primary === 'korean' || primary === 'koreana') {
 			language = 'Korean';
+		} else if (primary === 'th' || primary === 'thai') {
+			language = 'Thai';
 		} else {
 			language = 'English';
 		}
@@ -471,7 +489,7 @@ function updateSubtitleLanguage() {
 	window.selectedLanguage = language;
 	textbox.lang = subtitleLocales[language];
 	const clip = currentTracks.at(-1);
-	if (dialogBox && clip) textbox.textContent = clip.dialog[language][clip.index];
+	if (dialogBox && clip) textbox.textContent = getSubtitleText(clip.dialog, language, clip.index);
 }
 
 function init() {
