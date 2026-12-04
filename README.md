@@ -1,3 +1,5 @@
+![Tsukiyuki Miyako (Swimsuit) wallpaper preview](assets/loading.jpg)
+
 # Tsukiyuki Miyako (Swimsuit)
 
 A Blue Archive web wallpaper for Wallpaper Engine.
